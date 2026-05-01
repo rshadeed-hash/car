@@ -1,261 +1,239 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Road Rush</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: #111; font-family: 'Courier New', monospace; overflow: hidden; }
-  canvas { display: block; }
-  #ui { position: absolute; top: 12px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 20px; pointer-events: none; }
-  .stat { color: #fff; font-size: 14px; font-weight: bold; background: rgba(0,0,0,0.5); padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.15); }
-  .stat span { color: #f9c74f; }
-  #startScreen, #gameOverScreen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.82); color: #fff; gap: 18px; }
-  #startScreen h1, #gameOverScreen h1 { font-size: 2.2rem; letter-spacing: 4px; color: #f9c74f; text-transform: uppercase; }
-  #startScreen p, #gameOverScreen p { font-size: 14px; color: #aaa; letter-spacing: 1px; }
-  .big-score { font-size: 1.4rem; color: #f9c74f; }
-  button { background: #f9c74f; color: #111; border: none; padding: 12px 36px; font-size: 15px; font-weight: bold; border-radius: 30px; cursor: pointer; letter-spacing: 2px; margin-top: 8px; }
-  button:hover { background: #ffd700; }
-  #gameOverScreen { display: none; }
-  #controls { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; }
-  .ctrl-btn { width: 56px; height: 56px; background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.25); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; user-select: none; color: #fff; transition: background 0.1s; }
-  .ctrl-btn:active, .ctrl-btn.pressed { background: rgba(249,199,79,0.35); border-color: #f9c74f; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blackjack</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #061a0e; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 2rem 1rem; font-family: 'DM Mono', monospace; }
+    #bj { width: 100%; max-width: 520px; min-height: 520px; padding: 1.5rem; background: #0a2e1a; border-radius: 16px; color: #e8dfc0; position: relative; }
+    h1 { font-family: 'Playfair Display', serif; font-size: 22px; text-align: center; color: #d4af5a; letter-spacing: 2px; margin-bottom: 1.25rem; }
+    .stats { display: flex; gap: 12px; justify-content: center; margin-bottom: 1rem; }
+    .stat { background: rgba(0,0,0,0.3); border: 0.5px solid #3a6b42; border-radius: 8px; padding: 6px 14px; font-size: 12px; color: #a8c5a0; text-align: center; }
+    .stat span { display: block; color: #d4af5a; font-size: 15px; font-weight: 500; }
+    .area { margin: 0.75rem 0; }
+    .area-label { font-size: 11px; color: #6a9970; letter-spacing: 1px; margin-bottom: 6px; text-transform: uppercase; }
+    .hand { display: flex; gap: 8px; flex-wrap: wrap; min-height: 90px; align-items: flex-start; }
+    .card { width: 60px; height: 84px; background: #fff; border-radius: 8px; border: 0.5px solid #ccc; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 18px; font-weight: 500; position: relative; animation: deal 0.25s ease-out; color: #111; }
+    .card.red { color: #c0392b; }
+    .card.back { background: repeating-linear-gradient(45deg, #1a4a2e, #1a4a2e 4px, #163d24 4px, #163d24 8px); border: 2px solid #d4af5a; }
+    .card-rank { font-size: 16px; font-family: 'Playfair Display', serif; }
+    .card-suit { font-size: 14px; }
+    @keyframes deal { from { transform: translateY(-20px) scale(0.8); opacity: 0; } to { transform: none; opacity: 1; } }
+    .score { font-size: 12px; color: #a8c5a0; margin-top: 4px; }
+    .divider { border: none; border-top: 0.5px solid #1e5c2e; margin: 0.5rem 0; }
+    .bet-area { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 0.75rem 0; flex-wrap: wrap; }
+    .chip { width: 44px; height: 44px; border-radius: 50%; border: 3px dashed rgba(255,255,255,0.4); cursor: pointer; font-size: 11px; font-weight: 500; color: #fff; display: flex; align-items: center; justify-content: center; transition: transform 0.1s; }
+    .chip:hover { transform: scale(1.1); }
+    .chip-5 { background: #c0392b; }
+    .chip-10 { background: #2980b9; }
+    .chip-25 { background: #27ae60; }
+    .chip-50 { background: #8e44ad; }
+    .chip-100 { background: #d35400; }
+    .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 1rem 0; }
+    button { font-family: 'DM Mono', monospace; font-size: 13px; padding: 9px 20px; border-radius: 8px; border: 0.5px solid #3a6b42; background: rgba(255,255,255,0.06); color: #e8dfc0; cursor: pointer; transition: background 0.15s, transform 0.1s; letter-spacing: 0.5px; }
+    button:hover { background: rgba(255,255,255,0.14); }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+    button.primary { background: #d4af5a; color: #0a2e1a; border-color: #d4af5a; font-weight: 500; }
+    button.primary:hover { background: #e5c46a; }
+    button.danger { border-color: #c0392b; color: #e8a090; }
+    button.danger:hover { background: rgba(192,57,43,0.2); }
+    .message { text-align: center; font-family: 'Playfair Display', serif; font-size: 18px; min-height: 28px; color: #d4af5a; margin: 0.5rem 0; }
+    .message.loss { color: #e8a090; }
+    .message.push { color: #a8c5a0; }
+  </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div id="ui">
-  <div class="stat">SCORE <span id="scoreEl">0</span></div>
-  <div class="stat">SPEED <span id="speedEl">0</span> km/h</div>
-  <div class="stat">LIVES <span id="livesEl">3</span></div>
+<div id="bj">
+  <h1>♠ BLACKJACK ♥</h1>
+  <div class="stats">
+    <div class="stat">Balance<span id="balance">$500</span></div>
+    <div class="stat">Bet<span id="bet-disp">$0</span></div>
+    <div class="stat">Wins<span id="wins">0</span></div>
+    <div class="stat">Losses<span id="losses">0</span></div>
+  </div>
+  <div class="area">
+    <div class="area-label">Dealer</div>
+    <div class="hand" id="dealer-hand"></div>
+    <div class="score" id="dealer-score"></div>
+  </div>
+  <hr class="divider">
+  <div class="area">
+    <div class="area-label">You</div>
+    <div class="hand" id="player-hand"></div>
+    <div class="score" id="player-score"></div>
+  </div>
+  <div class="message" id="message">Place your bet!</div>
+  <div id="bet-ui">
+    <div style="text-align:center;font-size:11px;color:#6a9970;margin-bottom:6px;letter-spacing:1px;">SELECT CHIPS</div>
+    <div class="bet-area">
+      <div class="chip chip-5" onclick="addBet(5)">$5</div>
+      <div class="chip chip-10" onclick="addBet(10)">$10</div>
+      <div class="chip chip-25" onclick="addBet(25)">$25</div>
+      <div class="chip chip-50" onclick="addBet(50)">$50</div>
+      <div class="chip chip-100" onclick="addBet(100)">$100</div>
+    </div>
+    <div class="btn-row">
+      <button onclick="clearBet()" class="danger">Clear</button>
+      <button onclick="startGame()" class="primary" id="deal-btn" disabled>Deal</button>
+    </div>
+  </div>
+  <div id="game-ui" style="display:none">
+    <div class="btn-row">
+      <button onclick="hit()" id="btn-hit">Hit</button>
+      <button onclick="stand()" id="btn-stand">Stand</button>
+      <button onclick="doubleDown()" id="btn-double">Double</button>
+    </div>
+  </div>
+  <div id="result-ui" style="display:none">
+    <div class="btn-row">
+      <button onclick="newRound()" class="primary">New Round</button>
+    </div>
+  </div>
 </div>
-<div id="startScreen">
-  <h1>🏎 Road Rush</h1>
-  <p>Dodge traffic. Go further. Beat your best.</p>
-  <p style="color:#666;font-size:12px;">Arrow keys / WASD or buttons below</p>
-  <button id="startBtn">START RACE</button>
-</div>
-<div id="gameOverScreen">
-  <h1>GAME OVER</h1>
-  <p class="big-score">Score: <span id="finalScore">0</span></p>
-  <p id="bestMsg"></p>
-  <button id="restartBtn">PLAY AGAIN</button>
-</div>
-<div id="controls">
-  <div class="ctrl-btn" id="btnLeft">◀</div>
-  <div class="ctrl-btn" id="btnDown">▼</div>
-  <div class="ctrl-btn" id="btnUp">▲</div>
-  <div class="ctrl-btn" id="btnRight">▶</div>
-</div>
+
 <script>
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-const W = canvas.width, H = canvas.height;
+  const suits = ['♠','♥','♦','♣'];
+  const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  let deck=[], playerHand=[], dealerHand=[], balance=500, bet=0, wins=0, losses=0, gameOver=false;
 
-const ROAD_L = W * 0.2, ROAD_R = W * 0.8;
-const ROAD_W = ROAD_R - ROAD_L;
-const LANES = 3;
-const LANE_W = ROAD_W / LANES;
-const getLaneX = l => ROAD_L + l * LANE_W + LANE_W / 2;
-
-let state = 'start';
-let score, lives, speed, baseSpeed, player, enemies, particles, dashes, dashOffset, invincible, invTimer, bestScore;
-bestScore = 0;
-
-const keys = {};
-const pressed = {};
-
-function initGame() {
-  score = 0; lives = 3; speed = 5; baseSpeed = 5; invincible = false; invTimer = 0;
-  dashOffset = 0;
-  player = { lane: 1, x: getLaneX(1), y: H - 140, w: 38, h: 70, targetX: getLaneX(1) };
-  enemies = [];
-  particles = [];
-  dashes = [];
-  for (let i = 0; i < 10; i++) {
-    dashes.push({ y: (H / 10) * i });
-  }
-  for (let i = 0; i < 4; i++) spawnEnemy(true);
-}
-
-const ENEMY_COLORS = ['#e63946','#457b9d','#2a9d8f','#e9c46a','#f4a261','#6a4c93'];
-function spawnEnemy(initial) {
-  const lane = Math.floor(Math.random() * LANES);
-  const col = ENEMY_COLORS[Math.floor(Math.random() * ENEMY_COLORS.length)];
-  const y = initial ? -Math.random() * H * 0.8 - 80 : -90 - Math.random() * 80;
-  enemies.push({ lane, x: getLaneX(lane), y, w: 36, h: 65, color: col });
-}
-
-function emitSmoke(x, y) {
-  for (let i = 0; i < 6; i++) {
-    particles.push({
-      x, y, vx: (Math.random()-0.5)*2, vy: -Math.random()*2-1,
-      r: 8+Math.random()*8, alpha: 0.7, life: 1
-    });
-  }
-}
-
-function drawRoad() {
-  ctx.fillStyle = '#1a1a2e';
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#262640';
-  ctx.fillRect(ROAD_L, 0, ROAD_W, H);
-  ctx.strokeStyle = '#3a3a5c';
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(ROAD_L, 0); ctx.lineTo(ROAD_L, H); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(ROAD_R, 0); ctx.lineTo(ROAD_R, H); ctx.stroke();
-  ctx.setLineDash([40, 30]);
-  ctx.strokeStyle = '#555577';
-  ctx.lineWidth = 2;
-  for (let l = 1; l < LANES; l++) {
-    const lx = ROAD_L + l * LANE_W;
-    ctx.beginPath(); ctx.moveTo(lx, 0 - dashOffset % 70); ctx.lineTo(lx, H); ctx.stroke();
-  }
-  ctx.setLineDash([]);
-}
-
-function drawCar(x, y, w, h, color, isPlayer) {
-  ctx.save();
-  ctx.translate(x, y);
-  const bw = w, bh = h;
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.roundRect(-bw/2, -bh/2, bw, bh, 8);
-  ctx.fill();
-  ctx.fillStyle = isPlayer ? '#90e0ef' : '#aaa';
-  const ww = w*0.22, wh = h*0.18;
-  if (isPlayer) {
-    ctx.beginPath(); ctx.roundRect(-bw/2+3, -bh/2+6, ww, wh, 3); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(bw/2-3-ww, -bh/2+6, ww, wh, 3); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(-bw/2+3, -bh/2+6+wh+4, bw-6, wh*1.3, 3); ctx.fill();
-  } else {
-    ctx.beginPath(); ctx.roundRect(-bw/2+3, bh/2-6-wh, ww, wh, 3); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(bw/2-3-ww, bh/2-6-wh, ww, wh, 3); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(-bw/2+3, bh/2-6-wh-4-wh*1.3, bw-6, wh*1.3, 3); ctx.fill();
-  }
-  ctx.fillStyle = '#222';
-  const tw = w*0.28, th = h*0.09;
-  ctx.beginPath(); ctx.roundRect(-bw/2-4, -bh/2+h*0.1, 4, th*2, 2); ctx.fill();
-  ctx.beginPath(); ctx.roundRect(bw/2, -bh/2+h*0.1, 4, th*2, 2); ctx.fill();
-  ctx.beginPath(); ctx.roundRect(-bw/2-4, bh/2-h*0.1-th*2, 4, th*2, 2); ctx.fill();
-  ctx.beginPath(); ctx.roundRect(bw/2, bh/2-h*0.1-th*2, 4, th*2, 2); ctx.fill();
-  if (isPlayer) {
-    ctx.fillStyle = '#f9c74f';
-    ctx.beginPath(); ctx.ellipse(-bw/2+6, -bh/2-2, 5, 3, 0, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(bw/2-6, -bh/2-2, 5, 3, 0, 0, Math.PI*2); ctx.fill();
-  }
-  ctx.restore();
-}
-
-function drawParticles() {
-  particles.forEach(p => {
-    ctx.save();
-    ctx.globalAlpha = p.alpha;
-    ctx.fillStyle = '#aaaaaa';
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
-    ctx.restore();
-  });
-}
-
-function update() {
-  dashOffset += speed * 0.7;
-  score += speed * 0.02;
-  speed = baseSpeed + score * 0.008;
-  if (speed > 24) speed = 24;
-  document.getElementById('scoreEl').textContent = Math.floor(score);
-  document.getElementById('speedEl').textContent = Math.floor(60 + speed * 8);
-  document.getElementById('livesEl').textContent = '❤'.repeat(lives);
-
-  player.x += (player.targetX - player.x) * 0.18;
-
-  enemies.forEach(e => { e.y += speed * 1.1; });
-  enemies = enemies.filter(e => e.y < H + 100);
-  while (enemies.length < 4 + Math.floor(score/200)) spawnEnemy(false);
-
-  if (invincible) { invTimer--; if (invTimer <= 0) invincible = false; }
-
-  if (!invincible) {
-    enemies.forEach(e => {
-      const dx = Math.abs(player.x - e.x);
-      const dy = Math.abs(player.y - e.y);
-      if (dx < (player.w + e.w)/2 - 6 && dy < (player.h + e.h)/2 - 8) {
-        lives--;
-        invincible = true; invTimer = 90;
-        emitSmoke(player.x, player.y);
-        e.y = H + 200;
-        if (lives <= 0) { endGame(); }
-      }
-    });
+  function buildDeck() {
+    deck=[];
+    for(let s of suits) for(let r of ranks) deck.push({r,s});
+    for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
   }
 
-  particles.forEach(p => {
-    p.x += p.vx; p.y += p.vy; p.alpha -= 0.025; p.r *= 0.97;
-  });
-  particles = particles.filter(p => p.alpha > 0);
-
-  if ((keys['ArrowLeft'] || keys['a'] || pressed['left']) && player.lane > 0) {
-    player.lane--; player.targetX = getLaneX(player.lane);
-    delete keys['ArrowLeft']; delete keys['a']; delete pressed['left'];
+  function cardVal(r){
+    if(['J','Q','K'].includes(r)) return 10;
+    if(r==='A') return 11;
+    return parseInt(r);
   }
-  if ((keys['ArrowRight'] || keys['d'] || pressed['right']) && player.lane < LANES-1) {
-    player.lane++; player.targetX = getLaneX(player.lane);
-    delete keys['ArrowRight']; delete keys['d']; delete pressed['right'];
+
+  function handVal(hand){
+    let total=0, aces=0;
+    for(let c of hand){total+=cardVal(c.r);if(c.r==='A')aces++;}
+    while(total>21&&aces>0){total-=10;aces--;}
+    return total;
   }
-}
 
-function draw() {
-  drawRoad();
-  enemies.forEach(e => drawCar(e.x, e.y, e.w, e.h, e.color, false));
-  drawParticles();
-  if (!invincible || Math.floor(invTimer / 5) % 2 === 0) {
-    drawCar(player.x, player.y, player.w, player.h, '#f9c74f', true);
+  function deal(){return deck.pop();}
+
+  function renderCard(c, hidden=false){
+    if(hidden) return `<div class="card back"></div>`;
+    const red=['♥','♦'].includes(c.s);
+    return `<div class="card${red?' red':''}"><div class="card-rank">${c.r}</div><div class="card-suit">${c.s}</div></div>`;
   }
-}
 
-function endGame() {
-  state = 'over';
-  if (score > bestScore) bestScore = Math.floor(score);
-  document.getElementById('finalScore').textContent = Math.floor(score);
-  document.getElementById('bestMsg').textContent = 'Best: ' + bestScore;
-  document.getElementById('gameOverScreen').style.display = 'flex';
-}
-
-function loop(ts) {
-  if (state === 'playing') {
-    update();
-    draw();
+  function render(showDealer=false){
+    document.getElementById('dealer-hand').innerHTML=dealerHand.map((c,i)=>renderCard(c,!showDealer&&i===1)).join('');
+    document.getElementById('player-hand').innerHTML=playerHand.map(c=>renderCard(c)).join('');
+    document.getElementById('player-score').textContent=`Score: ${handVal(playerHand)}`;
+    document.getElementById('dealer-score').textContent=showDealer?`Score: ${handVal(dealerHand)}`:'';
+    document.getElementById('balance').textContent=`$${balance}`;
+    document.getElementById('bet-disp').textContent=`$${bet}`;
+    document.getElementById('wins').textContent=wins;
+    document.getElementById('losses').textContent=losses;
   }
-  requestAnimationFrame(loop);
-}
 
-document.getElementById('startBtn').onclick = () => {
-  document.getElementById('startScreen').style.display = 'none';
-  state = 'playing';
-  initGame();
-};
-document.getElementById('restartBtn').onclick = () => {
-  document.getElementById('gameOverScreen').style.display = 'none';
-  state = 'playing';
-  initGame();
-};
+  function setMsg(msg, cls=''){
+    const el=document.getElementById('message');
+    el.textContent=msg;
+    el.className='message '+(cls||'');
+  }
 
-document.addEventListener('keydown', e => {
-  if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','a','d','w','s'].includes(e.key)) e.preventDefault();
-  if (!keys[e.key]) keys[e.key] = true;
-});
-document.addEventListener('keyup', e => { delete keys[e.key]; });
+  function addBet(amt){
+    if(bet+amt>balance) return;
+    bet+=amt;
+    document.getElementById('bet-disp').textContent=`$${bet}`;
+    document.getElementById('deal-btn').disabled=bet===0;
+  }
 
-function touchBtn(id, action) {
-  const el = document.getElementById(id);
-  el.addEventListener('pointerdown', () => { pressed[action] = true; el.classList.add('pressed'); });
-  el.addEventListener('pointerup', () => { delete pressed[action]; el.classList.remove('pressed'); });
-  el.addEventListener('pointerleave', () => { delete pressed[action]; el.classList.remove('pressed'); });
-}
-touchBtn('btnLeft','left'); touchBtn('btnRight','right');
+  function clearBet(){
+    bet=0;
+    document.getElementById('bet-disp').textContent='$0';
+    document.getElementById('deal-btn').disabled=true;
+  }
 
-requestAnimationFrame(loop);
+  function startGame(){
+    if(bet===0||bet>balance) return;
+    if(deck.length<15) buildDeck();
+    balance-=bet;
+    playerHand=[deal(),deal()];
+    dealerHand=[deal(),deal()];
+    gameOver=false;
+    document.getElementById('bet-ui').style.display='none';
+    document.getElementById('game-ui').style.display='block';
+    document.getElementById('result-ui').style.display='none';
+    document.getElementById('btn-double').disabled=(balance<bet);
+    render(false);
+    setMsg('');
+    if(handVal(playerHand)===21) endRound();
+  }
+
+  function hit(){
+    playerHand.push(deal());
+    render(false);
+    document.getElementById('btn-double').disabled=true;
+    if(handVal(playerHand)>21) endRound();
+    else if(handVal(playerHand)===21) stand();
+  }
+
+  function stand(){
+    while(handVal(dealerHand)<17) dealerHand.push(deal());
+    endRound();
+  }
+
+  function doubleDown(){
+    balance-=bet;
+    bet*=2;
+    playerHand.push(deal());
+    render(false);
+    if(handVal(playerHand)<=21) stand();
+    else endRound();
+  }
+
+  function endRound(){
+    gameOver=true;
+    const pv=handVal(playerHand), dv=handVal(dealerHand);
+    const pBJ=pv===21&&playerHand.length===2;
+    const dBJ=dv===21&&dealerHand.length===2;
+    render(true);
+    document.getElementById('game-ui').style.display='none';
+    document.getElementById('result-ui').style.display='block';
+    let msg='', cls='';
+    if(pv>21){ msg='Bust! Dealer wins.'; cls='loss'; losses++; }
+    else if(dv>21){ msg='Dealer busts! You win!'; balance+=bet*2; wins++; }
+    else if(pBJ&&!dBJ){ msg='BLACKJACK! You win!'; balance+=Math.floor(bet*2.5); wins++; }
+    else if(pv>dv){ msg='You win!'; balance+=bet*2; wins++; }
+    else if(pv===dv){ msg='Push.'; balance+=bet; cls='push'; }
+    else { msg='Dealer wins.'; cls='loss'; losses++; }
+    setMsg(msg,cls);
+    document.getElementById('balance').textContent=`$${balance}`;
+    if(balance<=0){
+      setTimeout(()=>{setMsg('Out of chips! Restarting...');balance=500;wins=0;losses=0;bet=0;newRound();},1800);
+    }
+  }
+
+  function newRound(){
+    bet=0;
+    playerHand=[];dealerHand=[];
+    document.getElementById('dealer-hand').innerHTML='';
+    document.getElementById('player-hand').innerHTML='';
+    document.getElementById('dealer-score').textContent='';
+    document.getElementById('player-score').textContent='';
+    document.getElementById('bet-ui').style.display='block';
+    document.getElementById('game-ui').style.display='none';
+    document.getElementById('result-ui').style.display='none';
+    document.getElementById('deal-btn').disabled=true;
+    document.getElementById('bet-disp').textContent='$0';
+    document.getElementById('balance').textContent=`$${balance}`;
+    setMsg('Place your bet!');
+  }
+
+  buildDeck();
 </script>
 </body>
 </html>
